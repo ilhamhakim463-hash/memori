@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d6e8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>📸 MemoriesBox — Album Kenangan</title>
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="sky-bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="stars" id="stars"></div>
+</div>
+
+<!-- Header -->
+<header id="main-header">
+  <div class="header-inner">
+    <div class="logo" onclick="showPage('home')">
+      <span class="logo-icon">📸</span>
+      <span class="logo-text">MemoriesBox</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" id="nav-home" onclick="showPage('home')">
+        <span>🏠</span> Beranda
+      </button>
+      <button class="nav-btn" id="nav-wishlist" onclick="showPage('wishlist')">
+        <span>❤️</span> Wishlist
+        <span class="badge" id="wl-badge">0</span>
+      </button>
+      <button class="nav-btn nav-admin-btn" id="nav-admin" onclick="showPage('admin')">
+        <span>⚙️</span> Admin
+      </button>
+    </nav>
+    <button class="hamburger" onclick="toggleMobileNav()" id="hamburger">☰</button>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <button onclick="showPage('home');toggleMobileNav()">🏠 Beranda</button>
+    <button onclick="showPage('wishlist');toggleMobileNav()">❤️ Wishlist</button>
+    <button onclick="showPage('admin');toggleMobileNav()">⚙️ Admin</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== HOME PAGE ========== -->
+  <div id="page-home" class="page active">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-emoji-row">
+          <span class="float-emoji" style="--d:0s">🌸</span>
+          <span class="float-emoji" style="--d:0.3s">⭐</span>
+          <span class="float-emoji" style="--d:0.6s">🦋</span>
+          <span class="float-emoji" style="--d:0.9s">🌟</span>
+          <span class="float-emoji" style="--d:1.2s">🌸</span>
+        </div>
+        <h1 class="hero-title">Album Kenangan Kita</h1>
+        <p class="hero-subtitle">Simpan & temukan momen indah dalam album penuh warna ✨</p>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+    </section>
+
+    <section class="home-body">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Cari album..." oninput="filterAlbums()">
+          <button class="search-clear" id="search-clear" onclick="clearSearch()" style="display:none">✕</button>
+        </div>
+        <div class="sort-wrap">
+          <select id="sort-select" onchange="filterAlbums()">
+            <option value="newest">📅 Terbaru</option>
+            <option value="oldest">📅 Terlama</option>
+            <option value="name">🔤 Nama A-Z</option>
+            <option value="photos">📷 Terbanyak Foto</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-hdr">
+        <span>📂</span> Semua Album
+        <span class="album-total" id="album-total"></span>
+      </div>
+      <div class="albums-grid" id="albums-grid"></div>
+      <div class="empty-state" id="no-albums" style="display:none">
+        <div class="empty-emoji">📭</div>
+        <h3>Belum ada album</h3>
+        <p>Yuk buat album pertamamu di panel Admin!</p>
+        <button class="btn-pill" onclick="showPage('admin')">Buka Admin ⚙️</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== ALBUM DETAIL ========== -->
+  <div id="page-album" class="page">
+    <div class="page-inner">
+      <button class="back-btn" onclick="showPage('home')">← Kembali</button>
+
+      <div class="album-hero" id="album-hero-section">
+        <div class="album-hero-cover" id="ahc"></div>
+        <div class="album-hero-info" id="ahi"></div>
+      </div>
+
+      <div class="section-hdr"><span>🖼️</span> Foto-foto</div>
+      <div class="photos-masonry" id="photos-grid"></div>
+      <div class="empty-state" id="no-photos" style="display:none">
+        <div class="empty-emoji">📷</div>
+        <h3>Album ini masih kosong</h3>
+        <p>Tambahkan foto lewat panel Admin!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== WISHLIST ========== -->
+  <div id="page-wishlist" class="page">
+    <div class="page-inner">
+      <div class="section-hdr"><span>❤️</span> Wishlist Favoritku</div>
+      <div class="albums-grid" id="wishlist-grid"></div>
+      <div class="empty-state" id="wishlist-empty" style="display:none">
+        <div class="empty-emoji wl-emoji">💫</div>
+        <h3>Wishlist masih kosong</h3>
+        <p>Tekan ikon ❤️ di album untuk menyimpannya di sini!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN ========== -->
+  <div id="page-admin" class="page">
+
+    <!-- Login Gate -->
+    <div id="admin-gate">
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="login-icon">🔐</div>
+          <h2>Area Admin</h2>
+          <p>Masukkan password untuk mengakses panel pengelolaan album</p>
+          <div class="enc-badge">🔒 Password terenkripsi & aman</div>
+          <div class="input-grp">
+            <label>Password Admin</label>
+            <div class="pass-wrap">
+              <input type="password" id="admin-pass" placeholder="Ketik password..." onkeydown="if(event.key==='Enter')loginAdmin()">
+              <button class="eye-btn" onclick="togglePassVis()" id="eye-btn">👁️</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="loginAdmin()">Masuk ke Admin 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" style="display:none">
+      <div class="admin-topbar">
+        <div class="section-hdr" style="margin:0"><span>⚙️</span> Panel Admin</div>
+        <button class="btn-logout" onclick="logoutAdmin()">Keluar 👋</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="atab active" onclick="switchTab(this,'tab-albums')">📂 Album</button>
+        <button class="atab" onclick="switchTab(this,'tab-photos')">🖼️ Foto</button>
+        <button class="atab" onclick="switchTab(this,'tab-settings')">🔑 Setelan</button>
+      </div>
+
+      <!-- Tab Album -->
+      <div class="tab-pane active" id="tab-albums">
+        <div class="form-card">
+          <h3 class="form-title">➕ Buat Album Baru</h3>
+
+          <div class="form-row">
+            <div class="input-grp">
+              <label>Nama Album <span class="req">*</span></label>
+              <input type="text" id="f-album-name" placeholder="Contoh: Liburan Lombok">
+            </div>
+            <div class="input-grp emoji-col">
+              <label>Ikon</label>
+              <div class="emoji-picker-wrap">
+                <input type="text" id="f-album-emoji" value="📸" maxlength="4" readonly onclick="toggleEmojiPicker()">
+                <div class="emoji-picker" id="emoji-picker">
+                  <div class="emoji-grid" id="emoji-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-grp">
+            <label>Deskripsi Album</label>
+            <textarea id="f-album-desc" placeholder="Ceritakan isi album ini..." rows="3"></textarea>
+          </div>
+
+          <div class="input-grp">
+            <label>Sampul Album <span class="req">*</span></label>
+            <div class="upload-box" id="cover-dropzone" onclick="document.getElementById('cover-file-input').click()">
+              <input type="file" id="cover-file-input" accept="image/*" style="display:none" onchange="handleCoverUpload(event)">
+              <div class="upload-box-inner" id="cover-empty-state">
+                <div class="upload-cloud">☁️</div>
+                <div class="upload-title">Klik atau drag &amp; drop gambar sampul</div>
+                <div class="upload-sub">JPG · PNG · WEBP · HEIC — maks 5 MB</div>
+                <div class="upload-cta">Pilih Gambar</div>
+              </div>
+              <div class="upload-preview-wrap" id="cover-preview-wrap" style="display:none">
+                <img id="cover-preview-img" alt="preview">
+                <div class="upload-preview-overlay">
+                  <button class="preview-change-btn" onclick="event.stopPropagation();document.getElementById('cover-file-input').click()">🔄 Ganti</button>
+                  <button class="preview-remove-btn" onclick="event.stopPropagation();removeCoverPreview()">🗑️ Hapus</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="addAlbum()">🎉 Buat Album</button>
+        </div>
+
+        <div class="section-hdr" style="font-size:1rem"><span>📋</span> Daftar Album (<span id="admin-album-count">0</span>)</div>
+        <div id="admin-album-list"></div>
+      </div>
+
+      <!-- Tab Foto -->
+      <div class="tab-pane" id="tab-photos">
+        <div class="form-card">
+          <h3 class="form-title">📸 Tambah Foto ke Album</h3>
+
+          <div class="input-grp">
+            <label>Pilih Album <span class="req">*</span></label>
+            <select id="f-photo-album"></select>
+          </div>
+
+          <div class="input-grp">
+            <label>Upload Foto <span class="req">*</span> <span class="label-hint">— bisa pilih banyak sekaligus</span></label>
+            <div class="upload-box multi-upload" id="photo-dropzone" onclick="document.getElementById('photo-file-input').click()">
+              <input type="file" id="photo-file-input" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(event)">
+              <div class="upload-box-inner" id="photo-empty-state">
+                <div class="upload-cloud">🗂️</div>
+                <div class="upload-title">Klik atau drag &amp; drop foto di sini</div>
+                <div class="upload-sub">Bisa pilih banyak foto sekaligus • JPG · PNG · WEBP · GIF — maks 10 MB/foto</div>
+                <div class="upload-cta">Pilih Foto</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview grid -->
+          <div id="photo-previews-wrap" style="display:none">
+            <div class="previews-header">
+              <span id="photo-count-label">0 foto dipilih</span>
+              <button class="clear-all-btn" onclick="clearAllPhotoPreviews()">🗑️ Hapus Semua</button>
+            </div>
+            <div id="photo-previews" class="photo-preview-grid"></div>
+            <div class="add-more-wrap">
+              <button class="add-more-btn" onclick="document.getElementById('photo-file-input').click()">➕ Tambah Lebih Banyak Foto</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="btn-add-photos" onclick="addPhotos()">📸 Simpan ke Album</button>
+        </div>
+      </div>
+
+      <!-- Tab Settings -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="form-card">
+          <h3 class="form-title">🔑 Ganti Password Admin</h3>
+          <div class="enc-badge">🔒 Disimpan dengan enkripsi di browser</div>
+          <div class="input-grp">
+            <label>Password Lama</label>
+            <input type="password" id="s-old" placeholder="Password saat ini">
+          </div>
+          <div class="input-grp">
+            <label>Password Baru <span class="req">*</span></label>
+            <input type="password" id="s-new" placeholder="Min. 6 karakter">
+          </div>
+          <div class="input-grp">
+            <label>Konfirmasi Password Baru</label>
+            <input type="password" id="s-conf" placeholder="Ulangi password baru">
+          </div>
+          <button class="btn-primary" onclick="changePassword()">💾 Simpan Password</button>
+        </div>
+
+        <div class="form-card form-card-danger">
+          <h3 class="form-title" style="color:#c0392b">⚠️ Zona Bahaya</h3>
+          <p style="color:#666;font-size:0.9rem;margin-bottom:1rem">Tindakan berikut tidak dapat dibatalkan!</p>
+          <button class="btn-danger" onclick="resetData()">🗑️ Hapus Semua Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="lbClick(event)">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+  <div class="lb-inner">
+    <img id="lb-img" class="lb-img" alt="">
+    <div class="lb-footer">
+      <p id="lb-desc"></p>
+      <span id="lb-counter" class="lb-counter"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <h3 id="modal-title">Konfirmasi</h3>
+    <p id="modal-msg">Yakin?</p>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">Batal</button>
+      <button class="btn-danger" id="modal-confirm-btn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/upload.js"></script>
+</body>
+</html>
